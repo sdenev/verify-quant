@@ -1,0 +1,21 @@
+[project]
+name = "verify-quant"
+version = "0.1.0"
+description = "Prove a quantized LLM checkpoint derives from its original weights"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+requant = ["torch>=2.4"]
+
+[project.scripts]
+verify-quant = "verify_quant.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["verify_quant"]
