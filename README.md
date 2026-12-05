@@ -82,7 +82,20 @@ Qwen4-35B-A3B (BF16) against [RadixArk/Qwen4-35B-A3B-NVFP4](https://huggingface.
 on an NVIDIA DGX Spark (GB10): results below. A deliberately tampered copy (one flipped byte, one changed code, one
 zeroed tensor with inflated scales) fails all three ways.
 
-_Results: to be filled in once the full run completes._
+Original revision `849378c8`, quant revision `7d83fac3`:
+
+- `plan`: full coverage. 1,258 tensors identical by name and shape, 30,720 NVFP4 expert tensors, 128 FP8
+  n-gram shards; nothing unmatched or unused. Config identical apart from `quantization_config`; no code differs.
+- Unchanged tensors: all 1,258 (8.26 GB) byte-identical.
+- NVFP4 experts, all 40 layers: every 4-bit code reproduced from the BF16 weights with the checkpoint's own
+  scales, except 7.26M exact-boundary ties (about 0.02%), all to the adjacent level and at most 2.4e-7 from the
+  boundary. `weight_scale_2` matches the gate/up amax exactly; block scales differ from plain max calibration,
+  as expected for `local_hessian`.
+- FP8 n-gram table, all 128 shards (41 GB of originals, 20.5G codes): bit-exact, 0 ties, worst relative error
+  0.026; the shared scale equals plain max calibration.
+
+The full byte and expert runs were done with the one-off scripts this tool grew out of; the tool itself was
+run on layer 3 (both checks), the whole n-gram table and the tampered copy, with matching results.
 
 ## License
 
